@@ -450,3 +450,76 @@ ON notificaciones(estado, fecha_programada);
 -- ==========================================================
 -- FIN DE LA ESTRUCTURA DE LA BASE DE DATOS
 -- ==========================================================
+
+
+
+
+
+-- ==========================================================
+-- CARGA INICIAL DE PLANES - IRON GYM
+-- Precios propuestos para noviembre de 2026.
+-- Todos los planes permiten acceso a musculación.
+-- ==========================================================
+
+INSERT INTO planes (
+    nombre,
+    descripcion,
+    precio,
+    duracion_valor,
+    unidad_duracion,
+    activo
+)
+VALUES
+(
+    'Plan diario',
+    'Acceso al gimnasio durante un día.',
+    12000.00,
+    1,
+    'DIA',
+    TRUE
+),
+(
+    'Plan quincenal',
+    'Acceso al gimnasio durante 15 días consecutivos.',
+    40000.00,
+    15,
+    'DIA',
+    TRUE
+),
+(
+    'Plan mensual',
+    'Acceso al gimnasio durante un mes.',
+    60000.00,
+    1,
+    'MES',
+    TRUE
+),
+(
+    'Plan trimestral',
+    'Acceso al gimnasio durante tres meses con descuento.',
+    168000.00,
+    3,
+    'MES',
+    TRUE
+),
+(
+    'Plan semestral',
+    'Acceso al gimnasio durante seis meses con descuento.',
+    318000.00,
+    6,
+    'MES',
+    TRUE
+),
+(
+    'Plan anual',
+    'Acceso al gimnasio durante doce meses con descuento especial.',
+    600000.00,
+    12,
+    'MES',
+    TRUE
+);
+
+-- Verificamos los planes cargados.
+SELECT *
+FROM planes
+ORDER BY duracion_valor;

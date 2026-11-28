@@ -1,0 +1,101 @@
+
+
+{% extends "base.html" %}
+
+{% block title %}Solicitudes de inscripción | Iron Gym{% endblock %}
+
+{% block contenido %}
+
+<!-- Contenedor principal del módulo administrativo -->
+<section class="admin-contenedor">
+
+    <!-- Encabezado de la página -->
+    <div class="admin-encabezado">
+        <h1>Solicitudes de inscripción</h1>
+        <p>
+            Desde aquí podés revisar las solicitudes de nuevos socios
+            y aprobar sus inscripciones.
+        </p>
+    </div>
+
+    <!-- Botón para regresar al panel de administración -->
+    <a href="{{ url_for('admin.panel_administracion') }}" class="boton">
+        Volver al panel
+    </a>
+
+    {% if solicitudes %}
+
+        <!-- Contenedor que permite desplazar la tabla horizontalmente
+             cuando se visualiza desde dispositivos móviles -->
+        <div class="admin-tabla-contenedor">
+
+            <table class="admin-tabla">
+
+                <thead>
+                    <tr>
+                        <th>DNI</th>
+                        <th>Nombre y apellido</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th>Fecha de solicitud</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <!-- Recorremos las solicitudes pendientes recibidas
+                         desde el controlador -->
+                    {% for solicitud in solicitudes %}
+
+                        <tr>
+                            <td>{{ solicitud.dni }}</td>
+
+                            <td>
+                                {{ solicitud.nombre }}
+                                {{ solicitud.apellido }}
+                            </td>
+
+                            <td>{{ solicitud.telefono }}</td>
+
+                            <td>{{ solicitud.email }}</td>
+
+                            <td>
+                                {{ solicitud.fecha_alta }}
+                            </td>
+
+                            <td>
+                                <!-- Abre el formulario para aprobar
+                                     la inscripción del socio seleccionado -->
+                                <a
+                                    href="{{ url_for(
+                                        'admin.aprobar_solicitud',
+                                        dni_socio=solicitud.dni
+                                    ) }}"
+                                    class="boton"
+                                >
+                                    Revisar solicitud
+                                </a>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <!-- Mensaje mostrado cuando no existen solicitudes pendientes -->
+        <div class="mensaje">
+            No hay solicitudes de inscripción pendientes.
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -132,7 +132,7 @@ class MaquinaRepository:
 
         Retorna:
             Una lista de diccionarios con los datos de cada grupo.
-            Una lista vacía si no hay grupos o ocurre un error.
+            Una lista vacía si no hay grupos u ocurre un error.
         """
 
         conexion = None
@@ -187,7 +187,7 @@ class MaquinaRepository:
         Retorna:
             Una lista de diccionarios con los datos de las máquinas
             y el tipo de trabajo muscular.
-            Una lista vacía si no hay resultados o ocurre un error.
+            Una lista vacía si no hay resultados u ocurre un error.
         """
 
         conexion = None

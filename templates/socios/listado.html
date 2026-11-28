@@ -1,0 +1,93 @@
+
+
+{% extends "base.html" %}
+
+{% block titulo %}Socios | Iron Gym{% endblock %}
+
+{% block contenido %}
+
+<section class="contenedor socios-contenedor">
+
+    <!-- Encabezado de la sección -->
+    <div class="socios-encabezado">
+        <div>
+            <h1>Gestión de socios</h1>
+            <p>Listado de socios registrados en Iron Gym.</p>
+        </div>
+    </div>
+
+    <!-- Verificamos si existen socios para mostrar -->
+    {% if socios %}
+
+        <div class="socios-tabla-contenedor">
+
+            <table class="socios-tabla">
+
+                <thead>
+                    <tr>
+                        <th>DNI</th>
+                        <th>Nombre y apellido</th>
+                        <th>Fecha de alta</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <!-- Recorremos los diccionarios recibidos desde el controlador -->
+                    {% for socio in socios %}
+
+                        <tr>
+                            <td>{{ socio.dni }}</td>
+
+                            <td>
+                                {{ socio.nombre }} {{ socio.apellido }}
+                            </td>
+
+                            <td>
+                                {{ socio.fecha_alta.strftime('%d/%m/%Y') }}
+                            </td>
+
+                            <td>
+                                {% if socio.activo %}
+                                    <span class="socio-estado socio-activo">
+                                        Activo
+                                    </span>
+                                {% else %}
+                                    <span class="socio-estado socio-inactivo">
+                                        Inactivo
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{{ url_for('socios.consultar_socio', dni=socio.dni) }}"
+                                    class="socio-accion"
+                                >
+                                    Ver detalle
+                                </a>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <!-- Mensaje cuando todavía no hay socios registrados -->
+        <div class="socios-vacio">
+            <p>No hay socios registrados actualmente.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

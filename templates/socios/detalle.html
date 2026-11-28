@@ -1,0 +1,218 @@
+
+
+{% extends "base.html" %}
+
+{% block titulo %}Detalle del socio | Iron Gym{% endblock %}
+
+{% block contenido %}
+
+<section class="contenedor socios-contenedor">
+
+    <!-- Encabezado de la sección -->
+    <div class="socios-encabezado">
+        <div>
+            <h1>Detalle del socio</h1>
+            <p>Información personal y administrativa del socio.</p>
+        </div>
+    </div>
+
+    <!-- Información personal -->
+    <div class="socio-detalle">
+
+        <h2>Datos personales</h2>
+
+        <div class="socio-dato">
+            <strong>Nombre:</strong>
+            <span>{{ socio.nombre }}</span>
+        </div>
+
+        <div class="socio-dato">
+            <strong>Apellido:</strong>
+            <span>{{ socio.apellido }}</span>
+        </div>
+
+        <div class="socio-dato">
+            <strong>DNI:</strong>
+            <span>{{ socio.dni }}</span>
+        </div>
+
+        <div class="socio-dato">
+            <strong>Teléfono:</strong>
+            <span>{{ socio.telefono or 'No registrado' }}</span>
+        </div>
+
+        <div class="socio-dato">
+            <strong>Email:</strong>
+            <span>{{ socio.email or 'No registrado' }}</span>
+        </div>
+
+    </div>
+
+    <!-- Información de la cuenta -->
+    <div class="socio-detalle">
+
+        <h2>Estado de la cuenta</h2>
+
+        <div class="socio-dato">
+            <strong>Fecha de alta:</strong>
+            <span>{{ socio.fecha_alta.strftime('%d/%m/%Y') }}</span>
+        </div>
+
+        <div class="socio-dato">
+            <strong>Estado:</strong>
+
+            {% if socio.activo %}
+                <span class="socio-estado socio-activo">
+                    Activo
+                </span>
+            {% else %}
+                <span class="socio-estado socio-inactivo">
+                    Inactivo
+                </span>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Historial de membresías -->
+    <div class="socio-detalle">
+
+        <h2>Historial de membresías</h2>
+
+        {% if membresias %}
+
+            {% for membresia in membresias %}
+
+                <div class="socio-membresia">
+
+                    <h3>
+                        {{ membresia.nombre_plan }}
+
+                        {% if membresia.estado == 'VIGENTE' %}
+                            <span class="socio-estado socio-activo">
+                                Vigente
+                            </span>
+                        {% endif %}
+                    </h3>
+
+                    <div class="socio-dato">
+                        <strong>Fecha de inicio:</strong>
+                        <span>
+                            {{ membresia.fecha_inicio.strftime('%d/%m/%Y') }}
+                        </span>
+                    </div>
+
+                    <div class="socio-dato">
+                        <strong>Fecha de vencimiento:</strong>
+                        <span>
+                            {{ membresia.fecha_vencimiento.strftime('%d/%m/%Y') }}
+                        </span>
+                    </div>
+
+                    <div class="socio-dato">
+                        <strong>Importe contratado:</strong>
+                        <span>
+                            ${{ "%.2f"|format(membresia.importe_contratado) }}
+                        </span>
+                    </div>
+
+                    <div class="socio-dato">
+                        <strong>Duración contratada:</strong>
+                        <span>
+                            {{ membresia.duracion_contratada }}
+                            {{ membresia.unidad_duracion }}
+                        </span>
+                    </div>
+
+                    <div class="socio-dato">
+                        <strong>Estado:</strong>
+                        <span>{{ membresia.estado }}</span>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="socio-sin-registros">
+                Este socio todavía no tiene membresías registradas.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Historial de pagos -->
+    <div class="socio-detalle">
+
+        <h2>Historial de pagos</h2>
+
+        {% if pagos %}
+
+            {% for pago in pagos %}
+
+                <div class="socio-pago">
+
+                    <h3>
+                        Pago #{{ pago.id_pago }}
+                    </h3>
+
+                    <div class="socio-dato">
+                        <strong>Fecha de pago:</strong>
+                        <span>
+                            {{ pago.fecha_pago.strftime('%d/%m/%Y %H:%M') }}
+                        </span>
+                    </div>
+
+                    <div class="socio-dato">
+                        <strong>Importe:</strong>
+                        <span>
+                            ${{ "%.2f"|format(pago.importe) }}
+                        </span>
+                    </div>
+
+                    <div class="socio-dato">
+                        <strong>Medio de pago:</strong>
+                        <span>{{ pago.medio_pago }}</span>
+                    </div>
+
+                    {% if pago.referencia %}
+                        <div class="socio-dato">
+                            <strong>Referencia:</strong>
+                            <span>{{ pago.referencia }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if pago.observaciones %}
+                        <div class="socio-dato">
+                            <strong>Observaciones:</strong>
+                            <span>{{ pago.observaciones }}</span>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="socio-sin-registros">
+                Este socio todavía no tiene pagos registrados.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Enlace para regresar al listado -->
+    <a
+        href="{{ url_for('socios.listar_socios') }}"
+        class="socio-volver"
+    >
+        Volver al listado
+    </a>
+
+</section>
+
+{% endblock %}

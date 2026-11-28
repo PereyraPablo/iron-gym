@@ -174,6 +174,7 @@ main {
 }
 
 /* Mensajes de éxito */
+.mensaje-exito,
 .mensaje-success {
     background-color: #173b25;
     border-left: 4px solid #36a866;
@@ -833,3 +834,560 @@ main {
     }
 }
 
+
+
+/* =====================================================
+   IRON GYM - ADMINISTRACIÓN DE SOCIOS
+   ===================================================== */
+
+
+/* -----------------------------------------------------
+   22. CONTENEDOR DEL MÓDULO DE SOCIOS
+   ----------------------------------------------------- */
+
+.socios-contenedor {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 65px;
+    padding-bottom: 40px;
+}
+
+/* Encabezado de las páginas de socios */
+.socios-encabezado {
+    margin-bottom: 35px;
+}
+
+.socios-encabezado h1 {
+    font-size: clamp(32px, 5vw, 45px);
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.socios-encabezado p {
+    color: var(--color-texto-secundario);
+}
+
+
+/* -----------------------------------------------------
+   23. TABLA DE SOCIOS
+   ----------------------------------------------------- */
+
+/* Permite desplazamiento horizontal en pantallas pequeñas */
+.socios-tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+}
+
+/* Tabla principal */
+.socios-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+/* Encabezados y celdas */
+.socios-tabla th,
+.socios-tabla td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--color-borde);
+    white-space: nowrap;
+}
+
+/* Encabezado de la tabla */
+.socios-tabla th {
+    background-color: var(--color-superficie-secundaria);
+    color: var(--color-principal);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Filas de datos */
+.socios-tabla td {
+    font-size: 14px;
+}
+
+/* Efecto visual al pasar el cursor */
+.socios-tabla tbody tr:hover {
+    background-color: var(--color-superficie-secundaria);
+}
+
+/* Última fila sin borde inferior */
+.socios-tabla tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* -----------------------------------------------------
+   24. ESTADOS DE LOS SOCIOS
+   ----------------------------------------------------- */
+
+.socio-estado {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.socio-activo {
+    background-color: #173b25;
+    color: #69d795;
+}
+
+.socio-inactivo {
+    background-color: #481c1c;
+    color: #f08080;
+}
+
+
+/* -----------------------------------------------------
+   25. ACCIONES Y ENLACES
+   ----------------------------------------------------- */
+
+.socio-accion {
+    color: var(--color-principal);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.socio-accion:hover {
+    color: var(--color-principal-hover);
+    text-decoration: underline;
+}
+
+/* Enlace para regresar a la administración */
+.socio-volver {
+    display: inline-block;
+    margin-top: 25px;
+    color: var(--color-texto-secundario);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.socio-volver:hover {
+    color: var(--color-principal);
+}
+
+
+/* -----------------------------------------------------
+   26. DETALLE DE UN SOCIO
+   ----------------------------------------------------- */
+
+.socio-detalle {
+    max-width: 650px;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+    padding: 30px;
+}
+
+.socio-detalle h2 {
+    font-size: 23px;
+    margin-bottom: 25px;
+}
+
+.socio-dato {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.socio-dato:last-child {
+    border-bottom: none;
+}
+
+.socio-dato strong {
+    display: block;
+    color: var(--color-texto-secundario);
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.socio-dato span {
+    font-size: 16px;
+}
+
+
+/* -----------------------------------------------------
+   27. LISTADO SIN SOCIOS
+   ----------------------------------------------------- */
+
+.socios-vacio {
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-left: 4px solid var(--color-principal);
+    border-radius: 5px;
+    padding: 30px;
+}
+
+.socios-vacio h2 {
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.socios-vacio p {
+    color: var(--color-texto-secundario);
+}
+
+
+/* -----------------------------------------------------
+   28. DISEÑO RESPONSIVE DE SOCIOS
+   ----------------------------------------------------- */
+
+@media (max-width: 600px) {
+
+    .socios-contenedor {
+        padding-top: 45px;
+    }
+
+    .socios-detalle {
+        padding: 20px;
+    }
+
+    .socios-tabla th,
+    .socios-tabla td {
+        padding: 13px 15px;
+    }
+
+}
+
+
+/* =====================================================
+   IRON GYM - SOLICITUDES Y APROBACIÓN DE SOCIOS
+   ===================================================== */
+
+
+/* -----------------------------------------------------
+   29. ADMINISTRACIÓN DE SOLICITUDES
+   ----------------------------------------------------- */
+
+/* Espaciado general de las páginas administrativas */
+.admin-contenedor {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 55px;
+    padding-bottom: 40px;
+}
+
+/* Encabezados de las páginas administrativas */
+.admin-encabezado {
+    margin-bottom: 30px;
+}
+
+.admin-encabezado h1 {
+    font-size: clamp(30px, 5vw, 42px);
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.admin-encabezado p {
+    color: var(--color-texto-secundario);
+}
+
+
+/* -----------------------------------------------------
+   30. TABLA DE SOLICITUDES
+   ----------------------------------------------------- */
+
+/* Permite desplazamiento horizontal en celulares */
+.admin-tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+    margin-top: 25px;
+}
+
+/* Tabla principal de solicitudes */
+.admin-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+/* Celdas y encabezados */
+.admin-tabla th,
+.admin-tabla td {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--color-borde);
+    white-space: nowrap;
+}
+
+/* Encabezados */
+.admin-tabla th {
+    background-color: var(--color-superficie-secundaria);
+    color: var(--color-principal);
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+/* Datos */
+.admin-tabla td {
+    font-size: 14px;
+}
+
+/* Efecto visual de las filas */
+.admin-tabla tbody tr:hover {
+    background-color: var(--color-superficie-secundaria);
+}
+
+
+/* -----------------------------------------------------
+   31. FORMULARIOS ADMINISTRATIVOS
+   ----------------------------------------------------- */
+
+/* Tarjeta que contiene los formularios */
+.admin-formulario {
+    max-width: 750px;
+    margin-top: 25px;
+    padding: 30px;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+}
+
+/* Separación entre secciones del formulario */
+.admin-formulario h2 {
+    font-size: 21px;
+    margin: 25px 0 15px;
+}
+
+.admin-formulario h2:first-child {
+    margin-top: 0;
+}
+
+/* Cada campo del formulario */
+.campo-formulario {
+    margin-bottom: 20px;
+}
+
+/* Etiquetas */
+.campo-formulario label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Campos de texto, selectores y áreas de texto */
+.campo-formulario input,
+.campo-formulario select,
+.campo-formulario textarea {
+    width: 100%;
+    padding: 12px;
+    background-color: #111111;
+    color: var(--color-texto);
+    border: 1px solid var(--color-borde);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+/* Destacamos el campo que tiene el foco */
+.campo-formulario input:focus,
+.campo-formulario select:focus,
+.campo-formulario textarea:focus {
+    outline: none;
+    border-color: var(--color-principal);
+}
+
+/* Evitamos que el área de texto se reduzca demasiado */
+.campo-formulario textarea {
+    resize: vertical;
+}
+
+/* Separación entre botones */
+.admin-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+/* Mensaje informativo dentro del formulario */
+.admin-advertencia {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #493b13;
+    border-left: 4px solid var(--color-principal);
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+
+/* -----------------------------------------------------
+   32. ADAPTACIÓN PARA CELULARES
+   ----------------------------------------------------- */
+
+@media (max-width: 600px) {
+
+    .admin-contenedor {
+        padding-top: 40px;
+    }
+
+    .admin-formulario {
+        padding: 20px;
+    }
+
+    .admin-acciones {
+        flex-direction: column;
+    }
+
+    .admin-acciones .boton {
+        width: 100%;
+        text-align: center;
+    }
+
+}
+
+
+/* =====================================================
+   IRON GYM - HISTORIAL DE MEMBRESÍAS Y PAGOS
+   ===================================================== */
+
+
+/* -----------------------------------------------------
+   33. SECCIONES DEL DETALLE DEL SOCIO
+   ----------------------------------------------------- */
+
+/* Separamos las tarjetas de información del socio */
+.socios-contenedor .socio-detalle {
+    margin-bottom: 25px;
+    width: 100%;
+}
+
+/* Títulos de las secciones */
+.socio-detalle h2 {
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+
+/* -----------------------------------------------------
+   34. TARJETAS DE MEMBRESÍAS
+   ----------------------------------------------------- */
+
+/* Cada membresía se presenta como una tarjeta independiente */
+.socio-membresia {
+    background-color: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: 5px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+/* Evitamos un margen inferior innecesario en la última tarjeta */
+.socio-membresia:last-child {
+    margin-bottom: 0;
+}
+
+/* Título de cada plan */
+.socio-membresia h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+/* Destacamos visualmente una membresía vigente */
+.socio-membresia:has(.socio-activo) {
+    border-color: var(--color-principal);
+    box-shadow: inset 3px 0 0 var(--color-principal);
+}
+
+
+/* -----------------------------------------------------
+   35. TARJETAS DE PAGOS
+   ----------------------------------------------------- */
+
+/* Cada pago se presenta de forma independiente */
+.socio-pago {
+    background-color: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: 5px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+/* Último pago sin margen inferior */
+.socio-pago:last-child {
+    margin-bottom: 0;
+}
+
+/* Identificación del pago */
+.socio-pago h3 {
+    color: var(--color-principal);
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+/* Resaltamos el importe del pago */
+.socio-pago .socio-dato:nth-of-type(2) span {
+    color: var(--color-principal);
+    font-weight: 800;
+    font-size: 18px;
+}
+
+
+/* -----------------------------------------------------
+   36. MENSAJES SIN REGISTROS
+   ----------------------------------------------------- */
+
+/* Mensajes cuando el socio no tiene membresías o pagos */
+.socio-sin-registros {
+    background-color: var(--color-fondo);
+    border-left: 3px solid var(--color-principal);
+    border-radius: 4px;
+    padding: 18px;
+    color: var(--color-texto-secundario);
+    font-size: 14px;
+}
+
+
+/* -----------------------------------------------------
+   37. AJUSTES RESPONSIVE DEL DETALLE
+   ----------------------------------------------------- */
+
+@media (max-width: 600px) {
+
+    /* Ajustamos el espacio interno de las tarjetas */
+    .socios-contenedor .socio-detalle {
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    /* Reducimos el tamaño de los títulos */
+    .socio-detalle h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    /* Ajustamos las tarjetas de membresías y pagos */
+    .socio-membresia,
+    .socio-pago {
+        padding: 15px;
+    }
+
+    /* Permitimos que los títulos ocupen varias líneas */
+    .socio-membresia h3 {
+        font-size: 17px;
+    }
+
+    .socio-pago h3 {
+        font-size: 16px;
+    }
+
+    /* Adaptamos los datos a pantallas pequeñas */
+    .socio-dato {
+        overflow-wrap: anywhere;
+    }
+
+}

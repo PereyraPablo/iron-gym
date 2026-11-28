@@ -1,5 +1,8 @@
 
 
+# Importamos el conector de MySQL para manejar sus excepciones.
+import mysql.connector
+
 # Importamos la función que centraliza la conexión con MySQL.
 from connection import obtener_conexion
 
@@ -15,25 +18,50 @@ class UsuarioRepository:
     a los datos, sin implementar reglas de negocio.
     """
 
+    def _crear_usuario(self, registro):
+        """
+        Convierte un registro de MySQL en un objeto Usuario.
+
+        Convertimos el estado a booleano para garantizar
+        que el modelo reciba un valor del tipo correcto.
+        """
+
+        registro["activo"] = bool(registro["activo"])
+
+        return Usuario(
+            dni=registro["dni"],
+            nombre=registro["nombre"],
+            apellido=registro["apellido"],
+            telefono=registro["telefono"],
+            email=registro["email"],
+            password_hash=registro["password_hash"],
+            rol=registro["rol"],
+            activo=registro["activo"]
+        )
+
     def obtener_por_email(self, email):
         """
         Busca un usuario mediante su correo electrónico.
 
         Retorna:
             Un objeto Usuario si existe.
-            None si no existe o ocurre un error.
+            None si no se encuentra.
+
+        Si ocurre un error de base de datos, lo propaga
+        para que el servicio pueda identificarlo.
         """
 
         conexion = None
         cursor = None
 
         try:
+            # Solicitamos una conexión con MySQL.
             conexion = obtener_conexion()
 
-            # Comprobamos que se haya establecido la conexión.
             if conexion is None:
-                return None
+                raise ConnectionError("No se pudo conectar con MySQL.")
 
+            # Creamos un cursor que devuelve diccionarios.
             cursor = conexion.cursor(dictionary=True)
 
             consulta = """
@@ -47,50 +75,44 @@ class UsuarioRepository:
 
             resultado = cursor.fetchone()
 
-            # Si no encontramos el correo, no existe el usuario.
             if resultado is None:
                 return None
 
-            # Convertimos el resultado de MySQL en un objeto Usuario.
-            return Usuario(
-                dni=resultado["dni"],
-                nombre=resultado["nombre"],
-                apellido=resultado["apellido"],
-                telefono=resultado["telefono"],
-                email=resultado["email"],
-                password_hash=resultado["password_hash"],
-                rol=resultado["rol"],
-                activo=resultado["activo"]
-            )
+            return self._crear_usuario(resultado)
 
-        except Exception as error:
+        except mysql.connector.Error as error:
             print(f"Error al buscar usuario por email: {error}")
-            return None
+            raise
 
         finally:
             # Liberamos los recursos utilizados.
             if cursor is not None:
                 cursor.close()
 
-            if conexion is not None and conexion.is_connected():
+            if conexion is not None:
                 conexion.close()
 
     def obtener_por_dni(self, dni):
         """
         Busca un usuario mediante su DNI.
 
-        Este método será utilizado por Flask-Login
+        Este método es utilizado por Flask-Login
         para recuperar al usuario durante una sesión.
+
+        Retorna:
+            Un objeto Usuario si existe.
+            None si no se encuentra.
         """
 
         conexion = None
         cursor = None
 
         try:
+            # Solicitamos una conexión con MySQL.
             conexion = obtener_conexion()
 
             if conexion is None:
-                return None
+                raise ConnectionError("No se pudo conectar con MySQL.")
 
             cursor = conexion.cursor(dictionary=True)
 
@@ -108,24 +130,16 @@ class UsuarioRepository:
             if resultado is None:
                 return None
 
-            return Usuario(
-                dni=resultado["dni"],
-                nombre=resultado["nombre"],
-                apellido=resultado["apellido"],
-                telefono=resultado["telefono"],
-                email=resultado["email"],
-                password_hash=resultado["password_hash"],
-                rol=resultado["rol"],
-                activo=resultado["activo"]
-            )
+            return self._crear_usuario(resultado)
 
-        except Exception as error:
+        except mysql.connector.Error as error:
             print(f"Error al buscar usuario por DNI: {error}")
-            return None
+            raise
 
         finally:
+            # Liberamos los recursos utilizados.
             if cursor is not None:
                 cursor.close()
 
-            if conexion is not None and conexion.is_connected():
+            if conexion is not None:
                 conexion.close()

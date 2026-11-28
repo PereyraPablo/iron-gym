@@ -9,6 +9,7 @@ Panel de administración | Iron Gym
 {% block contenido %}
 
 <section class="contenedor">
+
     <h1>Panel de administración</h1>
 
     <p>
@@ -16,9 +17,26 @@ Panel de administración | Iron Gym
     </p>
 
     <p>
-        Desde aquí se podrán gestionar las operaciones
+        Desde aquí podrás gestionar las operaciones
         del gimnasio.
     </p>
+
+    <!-- Acceso a las solicitudes de inscripción pendientes -->
+    <a
+        href="{{ url_for('admin.listar_solicitudes') }}"
+        class="boton"
+    >
+        Revisar solicitudes de inscripción
+    </a>
+
+    <!-- Acceso a la gestión general de socios -->
+    <a
+        href="{{ url_for('socios.listar_socios') }}"
+        class="boton"
+    >
+        Gestionar socios
+    </a>
+
 </section>
 
 {% endblock %}

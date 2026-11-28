@@ -21,6 +21,10 @@ from controllers.admin_controller import admin_bp
 # utiliza sus rutas en la navegación principal.
 from controllers.maquina_controller import maquinas_bp
 
+# Importamos el Blueprint de socios para resolver
+# sus rutas utilizadas en el panel de administración.
+from controllers.socio_controller import socios_bp
+
 # Importamos el administrador de sesiones.
 from extensions import login_manager
 
@@ -54,6 +58,7 @@ class TestAuthController(unittest.TestCase):
         self.app.register_blueprint(auth_bp)
         self.app.register_blueprint(admin_bp)
         self.app.register_blueprint(maquinas_bp)
+        self.app.register_blueprint(socios_bp)
 
         # Creamos una ruta de inicio para las redirecciones.
         @self.app.route("/")

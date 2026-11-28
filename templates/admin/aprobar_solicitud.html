@@ -1,0 +1,184 @@
+
+
+{% extends "base.html" %}
+
+{% block title %}Aprobar inscripción | Iron Gym{% endblock %}
+
+{% block contenido %}
+
+<!-- Contenedor principal del módulo administrativo -->
+<section class="admin-contenedor">
+
+    <!-- Encabezado de la página -->
+    <div class="admin-encabezado">
+        <h1>Aprobar inscripción</h1>
+        <p>
+            Revisá los datos del solicitante, seleccioná el plan
+            y registrá el primer pago para activar su membresía.
+        </p>
+    </div>
+
+    <!-- Datos personales del solicitante -->
+    <div class="tarjeta">
+
+        <h2>Datos del solicitante</h2>
+
+        <p>
+            <strong>DNI:</strong>
+            {{ solicitud.dni }}
+        </p>
+
+        <p>
+            <strong>Nombre y apellido:</strong>
+            {{ solicitud.nombre }} {{ solicitud.apellido }}
+        </p>
+
+        <p>
+            <strong>Teléfono:</strong>
+            {{ solicitud.telefono }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ solicitud.email }}
+        </p>
+
+    </div>
+
+    <!-- Formulario para seleccionar el plan y registrar el pago -->
+    <form
+        method="POST"
+        class="admin-formulario"
+        action="{{ url_for(
+            'admin.aprobar_solicitud',
+            dni_socio=solicitud.dni
+        ) }}"
+    >
+
+        <h2>Datos de la membresía</h2>
+
+        <!-- Selección del plan comercial -->
+        <div class="campo-formulario">
+
+            <label for="nombre_plan">Plan de membresía</label>
+
+            <select
+                name="nombre_plan"
+                id="nombre_plan"
+                required
+            >
+
+                <option value="">Seleccioná un plan</option>
+
+                {% for plan in planes %}
+
+                    <option value="{{ plan.nombre }}">
+                        {{ plan.nombre }}
+                        - ${{ "%.2f"|format(plan.precio) }}
+                        ({{ plan.duracion_valor }}
+                        {{ plan.unidad_duracion|lower }})
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <h2>Registro del primer pago</h2>
+
+        <!-- Selección del medio de pago utilizado por el socio -->
+        <div class="campo-formulario">
+
+            <label for="medio_pago">Medio de pago</label>
+
+            <select
+                name="medio_pago"
+                id="medio_pago"
+                required
+            >
+
+                <option value="">Seleccioná un medio de pago</option>
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="TRANSFERENCIA">Transferencia</option>
+
+            </select>
+
+        </div>
+
+        <!-- Referencia opcional del pago, por ejemplo,
+             número de operación de una transferencia -->
+        <div class="campo-formulario">
+
+            <label for="referencia">Referencia del pago (opcional)</label>
+
+            <input
+                type="text"
+                name="referencia"
+                id="referencia"
+                maxlength="100"
+                placeholder="Ej.: número de operación"
+            >
+
+        </div>
+
+        <!-- Observaciones internas del administrador -->
+        <div class="campo-formulario">
+
+            <label for="observaciones">Observaciones (opcional)</label>
+
+            <textarea
+                name="observaciones"
+                id="observaciones"
+                rows="4"
+                maxlength="255"
+                placeholder="Agregá alguna observación si es necesario"
+            ></textarea>
+
+        </div>
+
+        <!-- Advertencia sobre la operación que se realizará -->
+        <div class="admin-advertencia">
+            <strong>Importante:</strong>
+            al confirmar, se registrará la membresía y el primer pago,
+            y se activará la cuenta del socio.
+            Verificá que el pago haya sido recibido antes de continuar.
+        </div>
+
+        <!-- Acciones del formulario -->
+        <div class="admin-acciones">
+
+            <button
+                type="submit"
+                class="boton"
+                {% if not planes %}disabled{% endif %}
+            >
+                Aprobar inscripción y activar socio
+            </button>
+
+            <a
+                href="{{ url_for('admin.listar_solicitudes') }}"
+                class="boton"
+            >
+                Cancelar
+            </a>
+
+        </div>
+
+        <!-- Evita que el administrador intente aprobar
+             una inscripción si no existen planes disponibles -->
+        {% if not planes %}
+
+            <p class="mensaje mensaje-warning">
+                No hay planes activos disponibles.
+                Para aprobar esta inscripción, primero debés activar
+                al menos un plan.
+            </p>
+
+        {% endif %}
+
+    </form>
+
+</section>
+
+{% endblock %}

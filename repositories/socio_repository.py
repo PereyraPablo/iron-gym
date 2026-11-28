@@ -22,14 +22,14 @@ class SocioRepository:
     def _crear_socio(self, registro):
         """
         Convierte un registro de MySQL en un objeto Socio.
-    
+
         MySQL Connector puede devolver los valores BOOLEAN
         como enteros (0 o 1). Los convertimos a booleanos
         reales antes de construir el objeto.
         """
-    
+
         registro["activo"] = bool(registro["activo"])
-        return Socio(**registro) 
+        return Socio(**registro)
 
 
     def obtener_por_dni(self, dni):
@@ -93,47 +93,130 @@ class SocioRepository:
         """
         Obtiene todos los socios registrados.
 
-        Retorna:
-            Una lista de objetos Socio.
-            Una lista vacía si no hay resultados o ocurre un error.
+        Retorna objetos Socio, manteniendo el comportamiento
+        original del repositorio.
         """
 
         conexion = None
         cursor = None
-        socios = []
+
+        try:
+            conexion = obtener_conexion()
+            cursor = conexion.cursor(dictionary=True)
+
+            cursor.execute("""
+                SELECT *
+                FROM socios
+                ORDER BY fecha_alta DESC
+            """)
+
+            registros = cursor.fetchall()
+
+            return [
+                self._crear_socio(registro)
+                for registro in registros
+            ]
+
+        except mysql.connector.Error as error:
+            print(f"Error al listar socios: {error}")
+            return []
+
+        finally:
+            if cursor:
+                cursor.close()
+
+            if conexion:
+                conexion.close()
+
+
+    def listar_con_datos_personales(self):
+        """
+        Obtiene los socios junto con sus datos personales.
+
+        Relacionamos socios con usuarios mediante el DNI.
+        Retornamos diccionarios porque los datos personales
+        pertenecen al modelo Usuario, no al modelo Socio.
+        """
+
+        conexion = None
+        cursor = None
+
+        try:
+            conexion = obtener_conexion()
+            cursor = conexion.cursor(dictionary=True)
+
+            cursor.execute("""
+                SELECT
+                    s.dni,
+                    u.nombre,
+                    u.apellido,
+                    s.fecha_alta,
+                    s.activo
+                FROM socios AS s
+                INNER JOIN usuarios AS u
+                    ON u.dni = s.dni
+                ORDER BY s.fecha_alta DESC
+            """)
+
+            return cursor.fetchall()
+
+        except mysql.connector.Error as error:
+            print(f"Error al listar socios con datos personales: {error}")
+            return []
+
+        finally:
+            if cursor:
+                cursor.close()
+
+            if conexion:
+                conexion.close()
+
+    def obtener_detalle_con_datos_personales(self, dni):
+        """
+        Obtiene los datos completos de un socio para su ficha administrativa.
+
+        Relacionamos las tablas socios y usuarios mediante el DNI.
+        Retornamos un diccionario porque reunimos información
+        perteneciente a dos modelos diferentes.
+        """
+
+        conexion = None
+        cursor = None
 
         try:
             # Solicitamos una conexión con la base de datos.
             conexion = obtener_conexion()
 
             if conexion is None:
-                return socios
+                return None
 
-            # Creamos un cursor que devuelve los resultados como diccionarios.
+            # Utilizamos un cursor que devuelve diccionarios.
             cursor = conexion.cursor(dictionary=True)
 
-            # Consultamos todos los socios.
+            # Consultamos los datos personales y administrativos del socio.
             consulta = """
-                SELECT *
-                FROM socios
-                ORDER BY fecha_alta DESC
+                SELECT
+                    s.dni,
+                    u.nombre,
+                    u.apellido,
+                    u.telefono,
+                    u.email,
+                    s.fecha_alta,
+                    s.activo
+                FROM socios AS s
+                INNER JOIN usuarios AS u
+                    ON u.dni = s.dni
+                WHERE s.dni = %s
             """
 
-            cursor.execute(consulta)
+            cursor.execute(consulta, (dni,))
 
-            # Recuperamos todos los registros encontrados.
-            resultados = cursor.fetchall()
-
-            # Convertimos cada registro en un objeto Socio.
-            for registro in resultados:
-                socio = self._crear_socio(registro)
-                socios.append(socio)
-
-            return socios
+            # Recuperamos el socio encontrado.
+            return cursor.fetchone()
 
         except mysql.connector.Error as error:
-            print(f"Error al listar los socios: {error}")
-            return []
+            print(f"Error al obtener el detalle del socio: {error}")
+            return None
 
         finally:
             # Liberamos los recursos utilizados.
@@ -143,16 +226,13 @@ class SocioRepository:
             if conexion is not None:
                 conexion.close()
 
-
     def listar_activos(self):
         """
         Obtiene únicamente los socios activos.
-
         Retorna:
-            Una lista de objetos Socio activos.
-            Una lista vacía si no hay resultados o ocurre un error.
+        Una lista de objetos Socio activos.
+        Una lista vacía si no hay resultados o ocurre un error.
         """
-
         conexion = None
         cursor = None
         socios = []
@@ -264,4 +344,4 @@ class SocioRepository:
                 conexion.close()
 
 
-             
+

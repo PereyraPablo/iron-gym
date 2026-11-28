@@ -30,17 +30,28 @@
                     máquinas de última generación y biomecánica avanzada.
                 </p>
 
-                <div class="hero-botones">
+            <div class="hero-botones">
 
-                    <a href="#maquinas" class="boton">
-                        CONOCÉ NUESTRO EQUIPAMIENTO
-                    </a>
+                <a href="#maquinas" class="boton">
+                    CONOCÉ NUESTRO EQUIPAMIENTO
+                </a>
 
-                    <a href="#planes" class="boton boton-secundario">
-                        VER PLANES
-                    </a>
+                <a href="#planes" class="boton boton-secundario">
+                    VER PLANES
+                </a>
 
-                </div>
+                <!-- Acceso al formulario para solicitar la inscripción -->
+                <a href="{{ url_for('registro_socio.registrar_socio') }}" class="boton">
+                    SOLICITAR INSCRIPCIÓN
+                </a>
+
+                <!-- Acceso al inicio de sesión -->
+                <a href="{{ url_for('auth.login') }}" class="boton boton-secundario">
+                    INICIAR SESIÓN
+                </a>
+
+            </div>
+
 
             </div>
 

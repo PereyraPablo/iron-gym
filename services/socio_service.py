@@ -42,20 +42,47 @@ class SocioService:
         # Buscamos al socio mediante su DNI.
         return self.__repositorio.obtener_por_dni(dni.strip())
 
+
+    def obtener_detalle_con_datos_personales(self, dni):
+        """
+        Obtiene los datos personales y administrativos de un socio.
+
+        Valida el DNI y delega la consulta al repositorio.
+        """
+
+        # Validamos que el DNI tenga exactamente 8 dígitos.
+        if (
+            not isinstance(dni, str)
+            or len(dni.strip()) != 8
+            or not dni.strip().isdigit()
+        ):
+            raise ValueError("El DNI del socio no es válido.")
+
+        # Solicitamos al repositorio los datos completos del socio.
+        return self.__repositorio.obtener_detalle_con_datos_personales(
+            dni.strip()
+        )
+
     def listar_todos(self):
         """
         Obtiene todos los socios registrados.
-
         Esta operación será utilizada principalmente
         por el administrador.
         """
-
         return self.__repositorio.listar_todos()
+
+    def listar_con_datos_personales(self):
+        """
+        Obtiene todos los socios junto con sus datos personales.
+        Esta consulta está pensada para el listado administrativo,
+        donde necesitamos mostrar nombre y apellido además del DNI.
+        """
+
+        return self.__repositorio.listar_con_datos_personales()
 
     def listar_activos(self):
         """
         Obtiene únicamente los socios activos.
-
         Esta consulta permitirá trabajar con los socios
         que actualmente tienen su membresía activa.
         """
@@ -71,7 +98,6 @@ class SocioService:
         Comprueba que el objeto recibido sea un socio válido
         y que sus datos respeten las reglas de negocio.
         """
-
         # Verificamos que el objeto corresponda al modelo Socio.
         if not isinstance(socio, Socio):
             raise ValueError("Los datos recibidos no corresponden a un socio.")

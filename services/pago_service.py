@@ -1,0 +1,44 @@
+
+
+from repositories.pago_repository import PagoRepository
+
+
+class PagoService:
+    """
+    Servicio encargado de gestionar las operaciones
+    relacionadas con los pagos de los socios.
+
+    Se comunica con PagoRepository para acceder
+    a los pagos almacenados en la base de datos.
+    """
+
+    def __init__(self):
+        # Creamos una instancia del repositorio.
+        self.repositorio = PagoRepository()
+
+    def listar_por_dni_socio(self, dni_socio):
+        """
+        Obtiene todos los pagos correspondientes
+        a un socio determinado.
+
+        Primero valida el DNI y luego solicita los
+        pagos al repositorio.
+
+        Retorna:
+            Una lista de objetos Pago.
+        """
+
+        # Verificamos que se haya proporcionado un DNI.
+        if not dni_socio:
+            raise ValueError("El DNI del socio es obligatorio.")
+
+        # Verificamos que el DNI tenga exactamente 8 dígitos.
+        if (
+            not isinstance(dni_socio, str)
+            or not dni_socio.isdigit()
+            or len(dni_socio) != 8
+        ):
+            raise ValueError("El DNI debe contener exactamente 8 dígitos.")
+
+        # Solicitamos al repositorio los pagos del socio.
+        return self.repositorio.listar_por_dni_socio(dni_socio)
