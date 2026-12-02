@@ -153,5 +153,113 @@ class TestSocioService(unittest.TestCase):
             self.servicio.registrar(self.socio)
 
 
+
+    # --------------------------------------------------
+    # ACTUALIZACIÓN DEL ESTADO
+    # --------------------------------------------------
+
+    def test_desactivar_socio(self):
+        """
+        Comprueba que el servicio permita desactivar un socio.
+        """
+
+        # Simulamos que el repositorio encuentra al socio.
+        self.repositorio.obtener_por_dni.return_value = self.socio
+
+        # Simulamos que la actualización se realiza correctamente.
+        self.repositorio.actualizar_estado.return_value = True
+
+        resultado = self.servicio.actualizar_estado(
+            "12345678",
+            False
+        )
+
+        self.assertTrue(resultado)
+
+        # Comprobamos que se haya solicitado la desactivación.
+        self.repositorio.actualizar_estado.assert_called_once_with(
+            "12345678",
+            False
+        )
+
+    def test_reactivar_socio(self):
+        """
+        Comprueba que el servicio permita reactivar un socio.
+        """
+
+        # Simulamos que el repositorio encuentra al socio.
+        self.repositorio.obtener_por_dni.return_value = self.socio
+
+        # Simulamos que la actualización se realiza correctamente.
+        self.repositorio.actualizar_estado.return_value = True
+
+        resultado = self.servicio.actualizar_estado(
+            "12345678",
+            True
+        )
+
+        self.assertTrue(resultado)
+
+        # Comprobamos que se haya solicitado la reactivación.
+        self.repositorio.actualizar_estado.assert_called_once_with(
+            "12345678",
+            True
+        )
+
+    def test_actualizar_estado_dni_invalido(self):
+        """
+        Comprueba que no se permita actualizar utilizando
+        un DNI con formato incorrecto.
+        """
+
+        with self.assertRaises(ValueError):
+            self.servicio.actualizar_estado("1234", False)
+
+        # No debe consultar ni modificar el repositorio.
+        self.repositorio.obtener_por_dni.assert_not_called()
+        self.repositorio.actualizar_estado.assert_not_called()
+
+    def test_actualizar_estado_invalido(self):
+        """
+        Comprueba que el estado solamente pueda ser booleano.
+        """
+
+        with self.assertRaises(ValueError):
+            self.servicio.actualizar_estado("12345678", "inactivo")
+
+        # No debe consultar ni modificar el repositorio.
+        self.repositorio.obtener_por_dni.assert_not_called()
+        self.repositorio.actualizar_estado.assert_not_called()
+
+    def test_actualizar_estado_socio_inexistente(self):
+        """
+        Comprueba que no se pueda modificar un socio inexistente.
+        """
+
+        # Simulamos que el repositorio no encuentra al socio.
+        self.repositorio.obtener_por_dni.return_value = None
+
+        with self.assertRaises(ValueError):
+            self.servicio.actualizar_estado("12345678", False)
+
+        # No debe intentar actualizar el estado.
+        self.repositorio.actualizar_estado.assert_not_called()
+
+    def test_error_al_actualizar_estado(self):
+        """
+        Comprueba que el servicio informe si el repositorio
+        no logra actualizar el estado del socio.
+        """
+
+        # Simulamos que el socio existe.
+        self.repositorio.obtener_por_dni.return_value = self.socio
+
+        # Simulamos que el repositorio informa que la operación falló.
+        self.repositorio.actualizar_estado.return_value = False
+
+        with self.assertRaises(RuntimeError):
+            self.servicio.actualizar_estado("12345678", False)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

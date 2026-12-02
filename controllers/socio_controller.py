@@ -1,10 +1,19 @@
 
 
 # Importamos las herramientas necesarias de Flask.
-from flask import Blueprint, render_template, abort
+from flask import (
+    Blueprint,
+    render_template,
+    abort,
+    request,
+    redirect,
+    url_for,
+    flash
+)
 
 # Importamos los servicios que contienen las reglas de negocio.
 from services.socio_service import SocioService
+from services.usuario_service import UsuarioService
 from services.membresia_service import MembresiaService
 from services.pago_service import PagoService
 
@@ -17,6 +26,7 @@ socios_bp = Blueprint("socios", __name__)
 
 # Creamos las instancias de los servicios que utilizará el controlador.
 servicio_socios = SocioService()
+servicio_usuarios = UsuarioService()
 servicio_membresias = MembresiaService()
 servicio_pagos = PagoService()
 
@@ -83,4 +93,156 @@ def consultar_socio(dni):
         socio=socio,
         membresias=membresias,
         pagos=pagos
+    )
+
+
+# ---------------------------------------------------------
+# EDICIÓN DE DATOS PERSONALES DE UN SOCIO
+# ---------------------------------------------------------
+
+@socios_bp.route(
+    "/admin/socios/<dni>/editar",
+    methods=["GET", "POST"]
+)
+@requiere_rol("ADMIN")
+def editar_socio(dni):
+    """
+    Permite al administrador modificar los datos personales
+    de un socio.
+
+    GET:
+        Muestra el formulario con los datos actuales.
+
+    POST:
+        Recibe los datos modificados y solicita su actualización
+        al servicio de usuarios.
+    """
+
+    try:
+        # Consultamos los datos actuales del socio.
+        socio = servicio_socios.obtener_detalle_con_datos_personales(dni)
+
+    except ValueError:
+        # Si el DNI no cumple las validaciones, respondemos HTTP 400.
+        abort(400)
+
+    # Si el socio no existe, respondemos HTTP 404.
+    if socio is None:
+        abort(404)
+
+    # Guardamos los datos enviados por el formulario.
+    # Si todavía es una solicitud GET, utilizamos los datos actuales.
+    datos_formulario = {
+        "nombre": socio["nombre"],
+        "apellido": socio["apellido"],
+        "telefono": socio["telefono"],
+        "email": socio["email"]
+    }
+
+    # Procesamos el formulario cuando el administrador lo envía.
+    if request.method == "POST":
+
+        # Recuperamos los valores enviados por el formulario.
+        datos_formulario = {
+            "nombre": request.form.get("nombre", ""),
+            "apellido": request.form.get("apellido", ""),
+            "telefono": request.form.get("telefono", ""),
+            "email": request.form.get("email", "")
+        }
+
+        try:
+            # Solicitamos al servicio que valide y actualice los datos.
+            servicio_usuarios.actualizar_datos_personales(
+                dni=dni,
+                nombre=datos_formulario["nombre"],
+                apellido=datos_formulario["apellido"],
+                telefono=datos_formulario["telefono"],
+                email=datos_formulario["email"]
+            )
+
+            # Informamos que la actualización se realizó correctamente.
+            flash(
+                "Los datos personales del socio se actualizaron correctamente.",
+                "success"
+            )
+
+            # Volvemos al detalle del socio actualizado.
+            return redirect(
+                url_for("socios.consultar_socio", dni=dni)
+            )
+
+        except ValueError as error:
+            # Mostramos el error de validación sin perder los datos ingresados.
+            flash(str(error), "error")
+
+    # Mostramos el formulario de edición.
+    return render_template(
+        "socios/editar.html",
+        socio=socio,
+        datos_formulario=datos_formulario
+    )
+
+
+
+# ---------------------------------------------------------
+# ACTIVACIÓN Y DESACTIVACIÓN DE UN SOCIO
+# ---------------------------------------------------------
+
+@socios_bp.route(
+    "/admin/socios/<dni>/estado",
+    methods=["POST"]
+)
+@requiere_rol("ADMIN")
+def actualizar_estado_socio(dni):
+    """
+    Permite al administrador activar o desactivar un socio.
+
+    Recibe el nuevo estado mediante un formulario POST
+    y delega la operación al servicio de socios.
+    """
+
+    # Recuperamos el estado solicitado desde el formulario.
+    nuevo_estado = request.form.get("activo")
+
+    # Convertimos el valor recibido en un booleano.
+    # Los formularios HTML envían sus valores como texto.
+    if nuevo_estado == "true":
+        activo = True
+    elif nuevo_estado == "false":
+        activo = False
+    else:
+        # Rechazamos cualquier valor diferente de los permitidos.
+        flash("El estado solicitado no es válido.", "error")
+
+        return redirect(
+            url_for("socios.consultar_socio", dni=dni)
+        )
+
+    try:
+        # Solicitamos al servicio que actualice el estado del socio.
+        servicio_socios.actualizar_estado(dni, activo)
+
+        # Informamos el resultado de la operación.
+        if activo:
+            flash(
+                "El socio fue reactivado correctamente.",
+                "success"
+            )
+        else:
+            flash(
+                "El socio fue desactivado correctamente.",
+                "success"
+            )
+
+    except ValueError as error:
+        # Informamos los errores de validación o inexistencia.
+        flash(str(error), "error")
+
+    except RuntimeError as error:
+        # Informamos si no se pudo completar la operación.
+        flash(str(error), "error")
+
+    # Volvemos a la ficha administrativa del socio.
+    return redirect(
+        url_for("socios.consultar_socio", dni=dni)
     )

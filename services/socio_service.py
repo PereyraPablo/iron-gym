@@ -150,3 +150,50 @@ class SocioService:
             raise RuntimeError("No se pudo registrar el socio.")
 
         return resultado
+
+
+
+    def actualizar_estado(self, dni, activo):
+        """
+        Actualiza el estado de un socio.
+
+        Valida el DNI y el estado solicitado antes de delegar
+        la operación al repositorio.
+
+        Parámetros:
+            dni: DNI del socio que se desea modificar.
+            activo: True para activar o False para desactivar.
+
+        Retorna:
+            True si la operación se realizó correctamente.
+        """
+
+        # Validamos que el DNI sea un texto de 8 dígitos.
+        if (
+            not isinstance(dni, str)
+            or len(dni.strip()) != 8
+            or not dni.strip().isdigit()
+        ):
+            raise ValueError("El DNI del socio no es válido.")
+
+        # Comprobamos que el estado recibido sea un booleano.
+        if not isinstance(activo, bool):
+            raise ValueError("El estado del socio no es válido.")
+
+        # Comprobamos que el socio exista antes de modificarlo.
+        socio = self.__repositorio.obtener_por_dni(dni.strip())
+
+        if socio is None:
+            raise ValueError("No se encontró el socio solicitado.")
+
+        # Solicitamos al repositorio que actualice ambas tablas.
+        resultado = self.__repositorio.actualizar_estado(
+            dni.strip(),
+            activo
+        )
+
+        # Comprobamos que la operación se haya realizado correctamente.
+        if not resultado:
+            raise RuntimeError("No se pudo actualizar el estado del socio.")
+
+        return True

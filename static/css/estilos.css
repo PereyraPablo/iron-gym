@@ -1391,3 +1391,14 @@ main {
     }
 
 }
+
+
+/* -----------------------------------------------------
+   38. ACCIONES DEL DETALLE DEL SOCIO
+   ----------------------------------------------------- */
+
+/* Separamos el botón de edición de las tarjetas informativas */
+.socio-acciones {
+    margin-top: -5px;
+    margin-bottom: 25px;
+}

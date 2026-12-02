@@ -283,5 +283,121 @@ class TestSocioRepository(unittest.TestCase):
         self.assertFalse(resultado)
 
 
+    def test_actualizar_estado_desactivar_socio(self):
+        """
+        Comprueba que se pueda desactivar un socio.
+
+        Verificamos que tanto el usuario como el socio
+        queden con su estado en False.
+        """
+
+        # Desactivamos uno de los socios activos.
+        resultado = self.repositorio.actualizar_estado(
+            self.dni_activo_1,
+            False
+        )
+
+        self.assertTrue(resultado)
+
+        # Consultamos los estados guardados en MySQL.
+        conexion = obtener_conexion()
+        cursor = conexion.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT u.activo AS usuario_activo,
+                   s.activo AS socio_activo
+            FROM usuarios AS u
+            INNER JOIN socios AS s
+                ON s.dni = u.dni
+            WHERE u.dni = %s
+            """,
+            (self.dni_activo_1,)
+        )
+
+        registro = cursor.fetchone()
+
+        cursor.close()
+        conexion.close()
+
+        # Ambos registros deben quedar desactivados.
+        self.assertFalse(registro["usuario_activo"])
+        self.assertFalse(registro["socio_activo"])
+
+    def test_actualizar_estado_reactivar_socio(self):
+        """
+        Comprueba que se pueda reactivar un socio.
+
+        Verificamos que tanto el usuario como el socio
+        queden con su estado en True.
+        """
+
+        # Reactivamos el socio que fue creado como inactivo.
+        # También dejamos su usuario inactivo para simular
+        # una cuenta que había sido desactivada anteriormente.
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+
+        cursor.execute(
+            """
+            UPDATE usuarios
+            SET activo = FALSE
+            WHERE dni = %s
+            """,
+            (self.dni_inactivo,)
+        )
+
+        conexion.commit()
+        cursor.close()
+        conexion.close()
+
+        # Ejecutamos la reactivación.
+        resultado = self.repositorio.actualizar_estado(
+            self.dni_inactivo,
+            True
+        )
+
+        self.assertTrue(resultado)
+
+        # Consultamos los estados guardados en MySQL.
+        conexion = obtener_conexion()
+        cursor = conexion.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT u.activo AS usuario_activo,
+                   s.activo AS socio_activo
+            FROM usuarios AS u
+            INNER JOIN socios AS s
+                ON s.dni = u.dni
+            WHERE u.dni = %s
+            """,
+            (self.dni_inactivo,)
+        )
+
+        registro = cursor.fetchone()
+
+        cursor.close()
+        conexion.close()
+
+        # Ambos registros deben quedar activados.
+        self.assertTrue(registro["usuario_activo"])
+        self.assertTrue(registro["socio_activo"])
+
+    def test_actualizar_estado_socio_inexistente(self):
+        """
+        Comprueba que no se pueda actualizar un socio inexistente.
+        """
+
+        # Intentamos actualizar un DNI que no tiene un socio asociado.
+        resultado = self.repositorio.actualizar_estado(
+            "00000000",
+            False
+        )
+
+        self.assertFalse(resultado)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

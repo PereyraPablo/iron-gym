@@ -48,6 +48,18 @@
 
     </div>
 
+    <!-- Acciones disponibles para administrar los datos del socio -->
+    <div class="socio-acciones">
+
+        <a
+            href="{{ url_for('socios.editar_socio', dni=socio.dni) }}"
+            class="boton"
+        >
+            Editar datos personales
+        </a>
+
+    </div>
+
     <!-- Información de la cuenta -->
     <div class="socio-detalle">
 
@@ -71,6 +83,41 @@
                 </span>
             {% endif %}
         </div>
+
+        <!-- Formulario para cambiar el estado de la cuenta -->
+        <form
+            method="POST"
+            action="{{ url_for('socios.actualizar_estado_socio', dni=socio.dni) }}"
+            onsubmit="return confirm(
+                {% if socio.activo %}
+                    '¿Estás seguro de que deseas desactivar a este socio?'
+                {% else %}
+                    '¿Estás seguro de que deseas reactivar a este socio?'
+                {% endif %}
+            );"
+        >
+
+            {% if socio.activo %}
+
+                <!-- Solicitamos la desactivación del socio -->
+                <input type="hidden" name="activo" value="false">
+
+                <button type="submit" class="boton">
+                    Desactivar socio
+                </button>
+
+            {% else %}
+
+                <!-- Solicitamos la reactivación del socio -->
+                <input type="hidden" name="activo" value="true">
+
+                <button type="submit" class="boton">
+                    Reactivar socio
+                </button>
+
+            {% endif %}
+
+        </form>
 
     </div>
 

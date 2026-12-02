@@ -345,3 +345,93 @@ class SocioRepository:
 
 
 
+    def actualizar_estado(self, dni, activo):
+        """
+        Actualiza el estado de un socio y de su usuario asociado.
+
+        Ambas modificaciones se realizan dentro de una misma
+        transacción para evitar inconsistencias entre las tablas.
+
+        Parámetros:
+            dni: DNI del socio que se desea modificar.
+            activo: True para activar o False para desactivar.
+
+        Retorna:
+            True si la operación se realizó correctamente.
+            False si el socio no existe o ocurrió un error.
+        """
+
+        conexion = None
+        cursor = None
+
+        try:
+            # Solicitamos una conexión con la base de datos.
+            conexion = obtener_conexion()
+
+            if conexion is None:
+                return False
+
+            # Iniciamos una transacción para agrupar las modificaciones.
+            conexion.start_transaction()
+
+            cursor = conexion.cursor(dictionary=True)
+
+            # Comprobamos que existan tanto el usuario como el socio.
+            # FOR UPDATE bloquea los registros durante la transacción.
+            consulta = """
+                SELECT u.dni
+                FROM usuarios AS u
+                INNER JOIN socios AS s
+                    ON s.dni = u.dni
+                WHERE u.dni = %s
+                FOR UPDATE
+            """
+
+            cursor.execute(consulta, (dni,))
+            registro = cursor.fetchone()
+
+            # Si no existe el usuario o el socio, cancelamos la operación.
+            if registro is None:
+                conexion.rollback()
+                return False
+
+            # Actualizamos el estado de la cuenta del usuario.
+            consulta_usuario = """
+                UPDATE usuarios
+                SET activo = %s
+                WHERE dni = %s
+            """
+
+            cursor.execute(consulta_usuario, (activo, dni))
+
+            # Actualizamos el estado administrativo del socio.
+            consulta_socio = """
+                UPDATE socios
+                SET activo = %s
+                WHERE dni = %s
+            """
+
+            cursor.execute(consulta_socio, (activo, dni))
+
+            # Confirmamos ambas modificaciones.
+            conexion.commit()
+
+            return True
+
+        except mysql.connector.Error as error:
+            print(f"Error al actualizar el estado del socio: {error}")
+
+            # Si ocurre un error, deshacemos todos los cambios.
+            if conexion is not None:
+                conexion.rollback()
+
+            return False
+
+        finally:
+            # Liberamos los recursos utilizados.
+            if cursor is not None:
+                cursor.close()
+
+            if conexion is not None:
+                conexion.close()
+

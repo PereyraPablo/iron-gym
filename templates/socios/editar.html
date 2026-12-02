@@ -1,0 +1,119 @@
+
+
+{% extends "base.html" %}
+
+{% block titulo %}Editar socio | Iron Gym{% endblock %}
+
+{% block contenido %}
+
+<section class="contenedor socios-contenedor">
+
+    <!-- Encabezado de la sección -->
+    <div class="socios-encabezado">
+        <div>
+            <h1>Editar socio</h1>
+            <p>Modificá los datos personales del socio.</p>
+        </div>
+    </div>
+
+    <!-- Formulario para modificar los datos personales -->
+    <div class="socio-detalle">
+
+        <h2>Datos personales</h2>
+
+        <form
+            method="POST"
+            action="{{ url_for('socios.editar_socio', dni=socio.dni) }}"
+        >
+
+            <!-- El DNI se muestra, pero no puede modificarse -->
+            <div class="form-grupo">
+                <label for="dni">DNI</label>
+
+                <input
+                    type="text"
+                    id="dni"
+                    value="{{ socio.dni }}"
+                    disabled
+                >
+            </div>
+
+            <!-- Campo para modificar el nombre -->
+            <div class="form-grupo">
+                <label for="nombre">Nombre</label>
+
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    value="{{ datos_formulario.nombre }}"
+                    maxlength="60"
+                    required
+                >
+            </div>
+
+            <!-- Campo para modificar el apellido -->
+            <div class="form-grupo">
+                <label for="apellido">Apellido</label>
+
+                <input
+                    type="text"
+                    id="apellido"
+                    name="apellido"
+                    value="{{ datos_formulario.apellido }}"
+                    maxlength="60"
+                    required
+                >
+            </div>
+
+            <!-- Campo para modificar el teléfono -->
+            <div class="form-grupo">
+                <label for="telefono">Teléfono</label>
+
+                <input
+                    type="tel"
+                    id="telefono"
+                    name="telefono"
+                    value="{{ datos_formulario.telefono }}"
+                    maxlength="25"
+                    required
+                >
+            </div>
+
+            <!-- Campo para modificar el correo electrónico -->
+            <div class="form-grupo">
+                <label for="email">Correo electrónico</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ datos_formulario.email }}"
+                    maxlength="120"
+                    required
+                >
+            </div>
+
+            <!-- Botones para guardar o cancelar la operación -->
+            <div class="form-acciones">
+
+                <button type="submit" class="boton-principal">
+                    Guardar cambios
+                </button>
+
+                <a
+                    href="{{ url_for('socios.consultar_socio', dni=socio.dni) }}"
+                    class="socio-volver"
+                >
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

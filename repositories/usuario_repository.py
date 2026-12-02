@@ -143,3 +143,90 @@ class UsuarioRepository:
 
             if conexion is not None:
                 conexion.close()
+
+    def actualizar_datos_personales(
+        self,
+        dni,
+        nombre,
+        apellido,
+        telefono,
+        email
+    ):
+        """
+        Actualiza los datos personales de un usuario.
+
+        No modifica el DNI, la contraseña, el rol
+        ni el estado de la cuenta.
+
+        Retorna:
+            True si el usuario existe y la operación se completa.
+            False si el usuario no existe.
+
+        Si ocurre un error de base de datos, lo propaga
+        para que el servicio pueda identificarlo.
+        """
+
+        conexion = None
+        cursor = None
+
+        try:
+            # Solicitamos una conexión con MySQL.
+            conexion = obtener_conexion()
+
+            if conexion is None:
+                raise ConnectionError("No se pudo conectar con MySQL.")
+
+            cursor = conexion.cursor()
+
+            # Actualizamos los datos personales del usuario.
+            consulta = """
+                UPDATE usuarios
+                SET nombre = %s,
+                    apellido = %s,
+                    telefono = %s,
+                    email = %s
+                WHERE dni = %s
+            """
+
+            cursor.execute(
+                consulta,
+                (nombre, apellido, telefono, email, dni)
+            )
+
+            # Guardamos los cambios en la base de datos.
+            conexion.commit()
+
+            # rowcount puede ser cero si los datos enviados
+            # son iguales a los que ya tenía el usuario.
+            if cursor.rowcount > 0:
+                return True
+
+            # Si no hubo cambios, verificamos si el usuario existe.
+            cursor.execute(
+                """
+                SELECT dni
+                FROM usuarios
+                WHERE dni = %s
+                """,
+                (dni,)
+            )
+
+            resultado = cursor.fetchone()
+
+            return resultado is not None
+
+        except mysql.connector.Error as error:
+            # Si ocurre un error, deshacemos los cambios.
+            if conexion is not None:
+                conexion.rollback()
+
+            print(f"Error al actualizar datos personales: {error}")
+            raise
+
+        finally:
+            # Liberamos los recursos utilizados.
+            if cursor is not None:
+                cursor.close()
+
+            if conexion is not None:
+                conexion.close()
