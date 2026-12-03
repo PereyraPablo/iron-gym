@@ -11,11 +11,19 @@ from flask import (
     flash
 )
 
+# Importamos current_user para obtener los datos
+# del administrador que inició sesión.
+from flask_login import current_user
+
 # Importamos los servicios que contienen las reglas de negocio.
 from services.socio_service import SocioService
 from services.usuario_service import UsuarioService
 from services.membresia_service import MembresiaService
 from services.pago_service import PagoService
+from services.plan_service import PlanService
+from services.contratacion_membresia_service import (
+    ContratacionMembresiaService
+)
 
 # Importamos el decorador que controla los permisos.
 from utils.decoradores import requiere_rol
@@ -29,6 +37,8 @@ servicio_socios = SocioService()
 servicio_usuarios = UsuarioService()
 servicio_membresias = MembresiaService()
 servicio_pagos = PagoService()
+servicio_planes = PlanService()
+servicio_contratacion = ContratacionMembresiaService()
 
 
 # ---------------------------------------------------------
@@ -66,7 +76,8 @@ def consultar_socio(dni):
     Muestra los datos personales y administrativos
     de un socio identificado por su DNI.
 
-    También obtiene su historial de membresías y pagos.
+    También obtiene su historial de membresías y pagos,
+    además de los planes disponibles para una nueva contratación.
     """
 
     try:
@@ -78,6 +89,10 @@ def consultar_socio(dni):
 
         # Obtenemos todos los pagos asociados al socio.
         pagos = servicio_pagos.listar_por_dni_socio(dni)
+
+        # Consultamos los planes que se encuentran activos.
+        # Se utilizarán para ofrecer nuevas contrataciones.
+        planes = servicio_planes.listar_activos()
 
     except ValueError:
         # Si el DNI no cumple las validaciones, respondemos HTTP 400.
@@ -92,7 +107,8 @@ def consultar_socio(dni):
         "socios/detalle.html",
         socio=socio,
         membresias=membresias,
-        pagos=pagos
+        pagos=pagos,
+        planes=planes
     )
 
 
@@ -130,8 +146,7 @@ def editar_socio(dni):
     if socio is None:
         abort(404)
 
-    # Guardamos los datos enviados por el formulario.
-    # Si todavía es una solicitud GET, utilizamos los datos actuales.
+    # Guardamos los datos actuales para mostrarlos en el formulario.
     datos_formulario = {
         "nombre": socio["nombre"],
         "apellido": socio["apellido"],
@@ -181,7 +196,6 @@ def editar_socio(dni):
         socio=socio,
         datos_formulario=datos_formulario
     )
-
 
 
 # ---------------------------------------------------------
@@ -243,6 +257,70 @@ def actualizar_estado_socio(dni):
         flash(str(error), "error")
 
     # Volvemos a la ficha administrativa del socio.
+    return redirect(
+        url_for("socios.consultar_socio", dni=dni)
+    )
+
+
+# ---------------------------------------------------------
+# CONTRATACIÓN DE UNA NUEVA MEMBRESÍA
+# ---------------------------------------------------------
+
+@socios_bp.route(
+    "/admin/socios/<dni>/membresias/contratar",
+    methods=["POST"]
+)
+@requiere_rol("ADMIN")
+def contratar_membresia(dni):
+    """
+    Permite al administrador registrar una nueva membresía
+    para un socio existente.
+
+    Recibe los datos del formulario y delega las validaciones
+    y el registro al servicio de contratación.
+
+    La operación registra la membresía, el pago y las
+    notificaciones correspondientes.
+    """
+
+    # Recuperamos los datos enviados desde el formulario.
+    nombre_plan = request.form.get("nombre_plan", "").strip()
+    medio_pago = request.form.get("medio_pago", "").strip()
+    referencia = request.form.get("referencia", "").strip()
+    observaciones = request.form.get("observaciones", "").strip()
+
+    # Obtenemos el DNI del administrador que inició sesión.
+    # Flask-Login utiliza get_id() para recuperar su identificador.
+    dni_administrador = current_user.get_id()
+
+    # Solicitamos al servicio que gestione la contratación.
+    resultado = servicio_contratacion.contratar(
+        dni_socio=dni,
+        nombre_plan=nombre_plan,
+        dni_administrador=dni_administrador,
+        medio_pago=medio_pago,
+        referencia=referencia or None,
+        observaciones=observaciones or None
+    )
+
+    # Informamos el resultado de la operación.
+    if resultado:
+
+        flash(
+            "La nueva membresía se contrató y registró correctamente.",
+            "success"
+        )
+
+    else:
+
+        flash(
+            "No se pudo registrar la nueva membresía. "
+            "Verificá los datos e intentá nuevamente.",
+            "error"
+        )
+
+    # Volvemos al detalle del socio para visualizar
+    # la nueva membresía y su pago si la operación fue exitosa.
     return redirect(
         url_for("socios.consultar_socio", dni=dni)
     )

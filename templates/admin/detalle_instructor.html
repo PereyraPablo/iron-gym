@@ -1,0 +1,136 @@
+
+
+{% extends "base.html" %}
+
+{% block titulo %}Detalle del instructor | Iron Gym{% endblock %}
+
+{% block contenido %}
+
+<section class="contenedor socios-contenedor">
+
+    <!-- Encabezado de la sección -->
+    <div class="socios-encabezado">
+        <div>
+            <h1>Detalle del instructor</h1>
+            <p>Información personal y laboral del instructor.</p>
+        </div>
+    </div>
+
+    <!-- Información personal -->
+    <div class="socio-detalle">
+
+        <h2>Datos personales</h2>
+
+        <div class="socio-dato">
+            <strong>Nombre:</strong>
+            <span>{{ instructor.nombre }}</span>
+        </div>
+
+        <div class="socio-dato">
+            <strong>Apellido:</strong>
+            <span>{{ instructor.apellido }}</span>
+        </div>
+
+        <div class="socio-dato">
+            <strong>DNI:</strong>
+            <span>{{ instructor.dni }}</span>
+        </div>
+
+        <div class="socio-dato">
+            <strong>Teléfono:</strong>
+            <span>{{ instructor.telefono or 'No registrado' }}</span>
+        </div>
+
+        <div class="socio-dato">
+            <strong>Email:</strong>
+            <span>{{ instructor.email or 'No registrado' }}</span>
+        </div>
+
+    </div>
+
+    <!-- Información laboral -->
+    <div class="socio-detalle">
+
+        <h2>Información laboral</h2>
+
+        <div class="socio-dato">
+            <strong>Especialidad:</strong>
+            <span>
+                {{ instructor.especialidad or 'No especificada' }}
+            </span>
+        </div>
+
+        <div class="socio-dato">
+            <strong>Fecha de alta:</strong>
+            <span>
+                {{ instructor.fecha_alta.strftime('%d/%m/%Y') }}
+            </span>
+        </div>
+
+    </div>
+
+    <!-- Información y administración del estado de la cuenta -->
+    <div class="socio-detalle">
+
+        <h2>Estado de la cuenta</h2>
+
+        <div class="socio-dato">
+            <strong>Estado:</strong>
+
+            {% if instructor.activo %}
+                <span class="socio-estado socio-activo">
+                    Activo
+                </span>
+            {% else %}
+                <span class="socio-estado socio-inactivo">
+                    Inactivo
+                </span>
+            {% endif %}
+        </div>
+
+        <!-- Formulario para cambiar el estado de la cuenta -->
+        <form
+            method="POST"
+            action="{{ url_for('instructores.actualizar_estado_instructor', dni=instructor.dni) }}"
+            onsubmit="return confirm(
+                {% if instructor.activo %}
+                    '¿Estás seguro de que deseas desactivar a este instructor?'
+                {% else %}
+                    '¿Estás seguro de que deseas reactivar a este instructor?'
+                {% endif %}
+            );"
+        >
+
+            {% if instructor.activo %}
+
+                <input type="hidden" name="activo" value="0">
+
+                <button type="submit" class="boton">
+                    Desactivar instructor
+                </button>
+
+            {% else %}
+
+                <input type="hidden" name="activo" value="1">
+
+                <button type="submit" class="boton">
+                    Reactivar instructor
+                </button>
+
+            {% endif %}
+
+        </form>
+
+    </div>
+
+    <!-- Enlace para regresar al listado -->
+    <a
+        href="{{ url_for('instructores.listar_instructores') }}"
+        class="socio-volver"
+    >
+        Volver al listado
+    </a>
+
+</section>
+
+{% endblock %}

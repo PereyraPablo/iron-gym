@@ -99,7 +99,6 @@
 
             {% if socio.activo %}
 
-                <!-- Solicitamos la desactivación del socio -->
                 <input type="hidden" name="activo" value="false">
 
                 <button type="submit" class="boton">
@@ -108,7 +107,6 @@
 
             {% else %}
 
-                <!-- Solicitamos la reactivación del socio -->
                 <input type="hidden" name="activo" value="true">
 
                 <button type="submit" class="boton">
@@ -120,6 +118,154 @@
         </form>
 
     </div>
+
+    <!-- Contratación de una nueva membresía -->
+    {% if socio.activo %}
+
+        <div class="socio-detalle admin-formulario">
+
+            <h2>Contratar nueva membresía</h2>
+
+            <p>
+                Seleccioná el plan que el socio desea contratar
+                y registrá el pago recibido.
+            </p>
+
+            {% if planes %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('socios.contratar_membresia', dni=socio.dni) }}"
+                    onsubmit="return confirm(
+                        '¿Confirmás la contratación de esta nueva membresía?'
+                    );"
+                >
+
+                    <!-- Selección del plan comercial -->
+                    <div class="campo-formulario">
+
+                        <label for="nombre_plan">
+                            Plan
+                        </label>
+
+                        <select
+                            id="nombre_plan"
+                            name="nombre_plan"
+                            required
+                        >
+
+                            <option value="">
+                                Seleccionar un plan
+                            </option>
+
+                            {% for plan in planes %}
+
+                                <option value="{{ plan.nombre }}">
+                                    {{ plan.nombre }}
+                                    - ${{ "%.2f"|format(plan.precio) }}
+                                    ({{ plan.duracion_valor }}
+                                    {{ plan.unidad_duracion }})
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <!-- Medio de pago recibido por el gimnasio -->
+                    <div class="campo-formulario">
+
+                        <label for="medio_pago">
+                            Medio de pago
+                        </label>
+
+                        <select
+                            id="medio_pago"
+                            name="medio_pago"
+                            required
+                        >
+
+                            <option value="">
+                                Seleccionar medio de pago
+                            </option>
+
+                            <option value="EFECTIVO">
+                                Efectivo
+                            </option>
+
+                            <option value="TRANSFERENCIA">
+                                Transferencia
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Referencia opcional del pago -->
+                    <div class="campo-formulario">
+
+                        <label for="referencia">
+                            Referencia del pago (opcional)
+                        </label>
+
+                        <input
+                            type="text"
+                            id="referencia"
+                            name="referencia"
+                            maxlength="100"
+                            placeholder="Número de operación o comprobante"
+                        >
+
+                    </div>
+
+                    <!-- Observaciones administrativas -->
+                    <div class="campo-formulario">
+
+                        <label for="observaciones">
+                            Observaciones (opcional)
+                        </label>
+
+                        <textarea
+                            id="observaciones"
+                            name="observaciones"
+                            rows="4"
+                            placeholder="Información adicional sobre la contratación"
+                        ></textarea>
+
+                    </div>
+
+                    <!-- Confirmación de la contratación -->
+                    <button type="submit" class="boton">
+                        Contratar membresía
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p class="socio-sin-registros">
+                    No hay planes activos disponibles para contratar.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <div class="socio-detalle">
+
+            <h2>Contratar nueva membresía</h2>
+
+            <p class="socio-sin-registros">
+                No es posible contratar una membresía porque
+                la cuenta de este socio se encuentra inactiva.
+            </p>
+
+        </div>
+
+    {% endif %}
 
     <!-- Historial de membresías -->
     <div class="socio-detalle">

@@ -1,0 +1,114 @@
+
+
+{% extends "base.html" %}
+
+{% block titulo %}Instructores | Iron Gym{% endblock %}
+
+{% block contenido %}
+
+<section class="contenedor socios-contenedor">
+
+    <!-- Encabezado de la sección -->
+    <div class="socios-encabezado">
+
+        <div>
+            <h1>Gestión de instructores</h1>
+            <p>Listado de instructores registrados en Iron Gym.</p>
+        </div>
+
+        <!-- Enlace para registrar un nuevo instructor -->
+        <a
+            href="{{ url_for('instructores.registrar_instructor') }}"
+            class="socio-accion"
+        >
+            Registrar instructor
+        </a>
+
+    </div>
+
+    <!-- Verificamos si existen instructores para mostrar -->
+    {% if instructores %}
+
+        <div class="socios-tabla-contenedor">
+
+            <table class="socios-tabla">
+
+                <thead>
+                    <tr>
+                        <th>DNI</th>
+                        <th>Nombre y apellido</th>
+                        <th>Especialidad</th>
+                        <th>Fecha de alta</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <!-- Recorremos los instructores recibidos desde el controlador -->
+                    {% for instructor in instructores %}
+
+                        <tr>
+
+                            <td>{{ instructor.dni }}</td>
+
+                            <td>
+                                {{ instructor.nombre }} {{ instructor.apellido }}
+                            </td>
+
+                            <td>
+                                {% if instructor.especialidad %}
+                                    {{ instructor.especialidad }}
+                                {% else %}
+                                    Sin especificar
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ instructor.fecha_alta.strftime('%d/%m/%Y') }}
+                            </td>
+
+                            <td>
+                                {% if instructor.activo %}
+                                    <span class="socio-estado socio-activo">
+                                        Activo
+                                    </span>
+                                {% else %}
+                                    <span class="socio-estado socio-inactivo">
+                                        Inactivo
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{{ url_for('instructores.detalle_instructor', dni=instructor.dni) }}"
+                                    class="socio-accion"
+                                >
+                                    Ver detalle
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <!-- Mensaje cuando todavía no hay instructores registrados -->
+        <div class="socios-vacio">
+            <p>No hay instructores registrados actualmente.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

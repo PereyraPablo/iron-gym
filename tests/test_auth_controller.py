@@ -25,6 +25,10 @@ from controllers.maquina_controller import maquinas_bp
 # sus rutas utilizadas en el panel de administración.
 from controllers.socio_controller import socios_bp
 
+# Importamos el Blueprint de instructores porque el panel
+# de administración contiene un enlace a su listado.
+from controllers.instructor_controller import instructores_bp
+
 # Importamos el administrador de sesiones.
 from extensions import login_manager
 
@@ -59,6 +63,7 @@ class TestAuthController(unittest.TestCase):
         self.app.register_blueprint(admin_bp)
         self.app.register_blueprint(maquinas_bp)
         self.app.register_blueprint(socios_bp)
+        self.app.register_blueprint(instructores_bp)
 
         # Creamos una ruta de inicio para las redirecciones.
         @self.app.route("/")
@@ -166,6 +171,7 @@ class TestAuthController(unittest.TestCase):
         respuesta = self.cliente.get("/admin")
 
         self.assertEqual(respuesta.status_code, 200)
+
         # Verificamos que se muestre el título del panel.
         self.assertIn(
             "Panel de administración".encode("utf-8"),

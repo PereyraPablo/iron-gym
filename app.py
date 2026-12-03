@@ -12,10 +12,10 @@ from controllers.auth_controller import auth_bp
 from controllers.admin_controller import admin_bp
 from controllers.socio_controller import socios_bp
 from controllers.registro_socio_controller import registro_socio_bp
+from controllers.instructor_controller import instructores_bp
 
 # Importamos el administrador de sesiones de Flask-Login.
 from extensions import login_manager
-
 
 
 # ---------------------------------------------------------
@@ -41,7 +41,6 @@ login_manager.init_app(app)
 app.register_blueprint(maquinas_bp)
 
 # Registramos el Blueprint de autenticación.
-# Incorpora las rutas de inicio y cierre de sesión.
 app.register_blueprint(auth_bp)
 
 # Registramos el Blueprint de Admin.
@@ -52,6 +51,9 @@ app.register_blueprint(socios_bp)
 
 # Registramos el Blueprint de registro de nuevos socios.
 app.register_blueprint(registro_socio_bp)
+
+# Registramos el Blueprint de gestión de instructores.
+app.register_blueprint(instructores_bp)
 
 
 # ---------------------------------------------------------
