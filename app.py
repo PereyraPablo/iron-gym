@@ -78,6 +78,16 @@ def acceso_denegado(error):
     return render_template("403.html"), 403
 
 
+@app.errorhandler(404)
+def pagina_no_encontrada(error):
+    """
+    Muestra una página personalizada cuando se intenta
+    acceder a una ruta o recurso que no existe.
+    """
+
+    return render_template("404.html"), 404
+
+
 # ---------------------------------------------------------
 # INICIO DEL SERVIDOR
 # ---------------------------------------------------------

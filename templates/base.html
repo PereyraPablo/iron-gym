@@ -50,10 +50,20 @@
                 <!-- Opciones disponibles según el rol del usuario -->
                 {% if current_user.is_authenticated %}
 
+                    <!-- Opciones exclusivas del administrador -->
                     {% if current_user.rol == "ADMIN" %}
 
                         <a href="{{ url_for('admin.panel_administracion') }}">
                             Administración
+                        </a>
+
+                    {% endif %}
+
+                    <!-- Opción exclusiva para socios -->
+                    {% if current_user.rol == "SOCIO" %}
+
+                        <a href="{{ url_for('socios.mi_perfil') }}">
+                            Mi perfil
                         </a>
 
                     {% endif %}
@@ -113,7 +123,7 @@
         </div>
 
         <!-- La instrucción "block contenido" define dónde aparecerá el contenido de cada página. -->
-        {% block contenido %}{% endblock %} <!-- Cada página insertará aquí su contenido -->
+        {% block contenido %}{% endblock %}
 
     </main>
 
@@ -129,6 +139,97 @@
                 IRON<span>GYM</span>
                 <p>Entrenamiento. Disciplina. Resultados.</p>
             </div>
+
+
+            <!-- Enlaces a las redes sociales de Iron Gym -->
+            <div class="pie-redes">
+
+                <h3>Seguinos en nuestras redes</h3>
+
+                <div class="pie-redes-enlaces">
+
+                    <!-- Instagram -->
+                    <a
+                        href="https://www.instagram.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Visitar Instagram"
+                        title="Instagram"
+                        class="pie-red-social"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect
+                                x="3"
+                                y="3"
+                                width="18"
+                                height="18"
+                                rx="5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            />
+                            <circle
+                                cx="12"
+                                cy="12"
+                                r="4"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            />
+                            <circle
+                                cx="18"
+                                cy="6"
+                                r="1.2"
+                                fill="currentColor"
+                            />
+                        </svg>
+                    </a>
+
+                    <!-- Facebook -->
+                    <a
+                        href="https://www.facebook.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Visitar Facebook"
+                        title="Facebook"
+                        class="pie-red-social"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                fill="currentColor"
+                                d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.3-1.5 1.6-1.5h1.6V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.2V13H10v8h3.5z"
+                            />
+                        </svg>
+                    </a>
+
+                    <!-- WhatsApp -->
+                    <a
+                        href="https://www.whatsapp.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Visitar WhatsApp"
+                        title="WhatsApp"
+                        class="pie-red-social"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L4 20.3l1.1-4a8.4 8.4 0 1 1 15.4-4.5Z"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linejoin="round"
+                            />
+                            <path
+                                d="M9 8.5c.3-.5.6-.5.9-.5h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.4-1.1.6-1.8.5-1-.1-2.3-.7-3.6-1.8-1.1-1-1.9-2.2-2.2-3.2-.3-1 0-1.9.4-2.5Z"
+                                fill="currentColor"
+                            />
+                        </svg>
+                    </a>
+
+                </div>
+
+            </div>
+
 
             <div class="pie-informacion">
                 <p>Centro de entrenamiento especializado en musculación.</p>

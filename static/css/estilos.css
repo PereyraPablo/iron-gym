@@ -1402,3 +1402,73 @@ main {
     margin-top: -5px;
     margin-bottom: 25px;
 }
+
+
+
+/* -----------------------------------------------------
+   39. REDES SOCIALES DEL PIE DE PÁGINA
+   ----------------------------------------------------- */
+
+/* Contenedor de los enlaces a redes sociales */
+.pie-redes {
+    text-align: center;
+}
+
+/* Título de la sección */
+.pie-redes h3 {
+    color: var(--color-texto);
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+/* Distribución horizontal de los íconos */
+.pie-redes-enlaces {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+}
+
+/* Enlace individual de cada red social */
+.pie-red-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    color: var(--color-principal);
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: 50%;
+
+    text-decoration: none;
+
+    transition:
+        color 0.3s ease,
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+/* Tamaño de los íconos SVG */
+.pie-red-social svg {
+    width: 21px;
+    height: 21px;
+}
+
+/* Efecto visual al pasar el cursor */
+.pie-red-social:hover {
+    color: #111111;
+    background-color: var(--color-principal);
+    border-color: var(--color-principal);
+    transform: translateY(-4px);
+}
+
+/* Indicador visual al navegar mediante teclado */
+.pie-red-social:focus-visible {
+    outline: 2px solid var(--color-principal);
+    outline-offset: 4px;
+}

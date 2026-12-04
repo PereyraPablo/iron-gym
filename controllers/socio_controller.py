@@ -12,7 +12,7 @@ from flask import (
 )
 
 # Importamos current_user para obtener los datos
-# del administrador que inició sesión.
+# del usuario que inició sesión.
 from flask_login import current_user
 
 # Importamos los servicios que contienen las reglas de negocio.
@@ -39,6 +39,97 @@ servicio_membresias = MembresiaService()
 servicio_pagos = PagoService()
 servicio_planes = PlanService()
 servicio_contratacion = ContratacionMembresiaService()
+
+
+# ---------------------------------------------------------
+# AUTOGESTIÓN DEL SOCIO
+# ---------------------------------------------------------
+
+@socios_bp.route("/mi-perfil", methods=["GET", "POST"])
+@requiere_rol("SOCIO")
+def mi_perfil():
+    """
+    Permite que un socio consulte y modifique sus propios
+    datos personales.
+
+    GET:
+        Muestra los datos personales actuales.
+
+    POST:
+        Recibe los datos modificados y solicita su actualización
+        al servicio de usuarios.
+
+    El DNI se obtiene de la sesión autenticada.
+    El socio no puede modificar su DNI, contraseña,
+    rol ni estado de la cuenta.
+    """
+
+    # Obtenemos el DNI del socio autenticado.
+    # No utilizamos ningún DNI enviado desde el formulario.
+    dni_socio = current_user.get_id()
+
+    # Consultamos los datos actuales del usuario.
+    usuario = servicio_usuarios.obtener_por_dni(dni_socio)
+
+    # Si no encontramos el usuario, respondemos HTTP 404.
+    if usuario is None:
+        abort(404)
+
+    # Preparamos los datos que se mostrarán en el formulario.
+    datos_formulario = {
+        "nombre": usuario.nombre,
+        "apellido": usuario.apellido,
+        "telefono": usuario.telefono,
+        "email": usuario.email
+    }
+
+    # Procesamos los datos cuando el socio envía el formulario.
+    if request.method == "POST":
+
+        # Recuperamos los valores enviados.
+        datos_formulario = {
+            "nombre": request.form.get("nombre", ""),
+            "apellido": request.form.get("apellido", ""),
+            "telefono": request.form.get("telefono", ""),
+            "email": request.form.get("email", "")
+        }
+
+        try:
+            # Solicitamos al servicio que valide y actualice
+            # los datos personales del socio autenticado.
+            servicio_usuarios.actualizar_datos_personales(
+                dni=dni_socio,
+                nombre=datos_formulario["nombre"],
+                apellido=datos_formulario["apellido"],
+                telefono=datos_formulario["telefono"],
+                email=datos_formulario["email"]
+            )
+
+            # Informamos que la actualización fue exitosa.
+            flash(
+                "Tus datos personales se actualizaron correctamente.",
+                "success"
+            )
+
+            # Redirigimos nuevamente a la sección Mi perfil.
+            return redirect(url_for("socios.mi_perfil"))
+
+        except ValueError as error:
+            # Mostramos los errores de validación
+            # sin perder los datos ingresados.
+            flash(str(error), "error")
+
+        except RuntimeError as error:
+            # Informamos si no se pudo completar la actualización.
+            flash(str(error), "error")
+
+    # Mostramos el formulario con los datos actuales
+    # o con los valores que el socio intentó modificar.
+    return render_template(
+        "socios/mi_perfil.html",
+        usuario=usuario,
+        datos_formulario=datos_formulario
+    )
 
 
 # ---------------------------------------------------------
@@ -113,7 +204,7 @@ def consultar_socio(dni):
 
 
 # ---------------------------------------------------------
-# EDICIÓN DE DATOS PERSONALES DE UN SOCIO
+# EDICIÓN DE DATOS PERSONALES DE UN SOCIO POR ADMINISTRACIÓN
 # ---------------------------------------------------------
 
 @socios_bp.route(

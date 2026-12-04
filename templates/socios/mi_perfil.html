@@ -1,0 +1,106 @@
+
+
+{% extends "base.html" %}
+
+{% block titulo %}Mi perfil | Iron Gym{% endblock %}
+
+{% block contenido %}
+
+<section class="contenedor socios-contenedor">
+
+    <!-- Encabezado de la página -->
+    <div class="socios-encabezado">
+        <h1>Mi perfil</h1>
+        <p>Consultá y modificá tus datos personales.</p>
+    </div>
+
+    <!-- Formulario con los estilos administrativos existentes -->
+    <div class="admin-formulario">
+
+        <h2>Datos personales</h2>
+
+        <form method="POST" action="{{ url_for('socios.mi_perfil') }}">
+
+            <!-- DNI: se muestra, pero no puede modificarse -->
+            <div class="campo-formulario">
+                <label for="dni">DNI</label>
+                <input
+                    type="text"
+                    id="dni"
+                    value="{{ usuario.dni }}"
+                    disabled
+                >
+            </div>
+
+            <!-- Nombre -->
+            <div class="campo-formulario">
+                <label for="nombre">Nombre</label>
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    value="{{ datos_formulario.nombre }}"
+                    maxlength="60"
+                    required
+                >
+            </div>
+
+            <!-- Apellido -->
+            <div class="campo-formulario">
+                <label for="apellido">Apellido</label>
+                <input
+                    type="text"
+                    id="apellido"
+                    name="apellido"
+                    value="{{ datos_formulario.apellido }}"
+                    maxlength="60"
+                    required
+                >
+            </div>
+
+            <!-- Teléfono -->
+            <div class="campo-formulario">
+                <label for="telefono">Teléfono</label>
+                <input
+                    type="tel"
+                    id="telefono"
+                    name="telefono"
+                    value="{{ datos_formulario.telefono }}"
+                    maxlength="25"
+                    required
+                >
+            </div>
+
+            <!-- Correo electrónico -->
+            <div class="campo-formulario">
+                <label for="email">Correo electrónico</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ datos_formulario.email }}"
+                    maxlength="120"
+                    required
+                >
+            </div>
+
+            <!-- Acciones del formulario -->
+            <div class="admin-acciones">
+
+                <button type="submit" class="boton">
+                    Guardar cambios
+                </button>
+
+                <a href="{{ url_for('inicio') }}" class="boton boton-secundario">
+                    Volver al inicio
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}
